@@ -1,113 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import Image from "next/image";
-import Link from "next/link";
+import { useState } from "react";
+import styles from "./hero-slide.module.css";
 
-const heroSlides = [
+const photos = [
   {
-    image: "/assets/back-foto-1.webp",
-    alt: "Baumdienst Enbergs mit Fahrzeug und Technik im Einsatz",
-    eyebrow: "Baumpflege",
-    title: "Baumpflege mit echtem Einsatzbild statt Platzhalteroptik.",
-    copy:
-      "Das Hero startet mit einem realen Motiv aus dem Einsatzalltag und zeigt Fahrzeug, Zugang und Arbeitsrealitaet direkt im ersten Sichtbereich.",
-    facts: ["Vor-Ort-Eindruck", "Technik sichtbar", "Schneller Vertrauensaufbau"],
-    objectPosition: "center 26%",
+    src: "/assets/back-foto-1.webp", position: "54% 13%", title: "Im Arbeitskorb",
+    detail: "Baumpflege", alt: "Ein Enbergs-Mitarbeiter im orangefarbenen Arbeitsanzug blickt vom Arbeitskorb in die Baumkrone.",
   },
   {
-    image: "/assets/raupe_slider-1.jpg",
-    alt: "Hebebuehne bei Arbeiten in der Baumkrone",
-    eyebrow: "Zugangstechnik",
-    title: "Hebebuehne, Reichweite und Kronenarbeit direkt im Fokus.",
-    copy:
-      "Das neue Slider-Motiv transportiert sofort, dass Enbergs nicht nur faellt, sondern auch kontrolliert in sensiblen und hoeheren Kronenbereichen arbeitet.",
-    facts: ["Hebebuehne", "Praeziser Zugang", "Kontrollierte Kronenpflege"],
-    objectPosition: "center center",
+    src: "/einblicke/13.webp", position: "50% 44%", title: "Am Stamm",
+    detail: "Arbeiten am Baum", alt: "Beim Sägeschnitt aus dem Arbeitskorb fliegen Späne am Stamm.",
   },
   {
-    image: "/assets/zange_slider-1.webp",
-    alt: "Greifzange und Saege bei einer Baumdemontage",
-    eyebrow: "Maschinenpower",
-    title: "Greifen, sichern und schneiden mit spuerbarer Maschinenpower.",
-    copy:
-      "Das dritte Slide zeigt die haertere Seite des Einsatzes und macht deutlicher, dass Enbergs auch technische Spezialfaelle und kraftvolle Demontagen sicher abwickelt.",
-    facts: ["Greiftechnik", "Spezialfaellung", "Saubere Demontage"],
-    objectPosition: "center center",
+    src: "/einblicke/07.webp", position: "52% 53%", title: "Unter dem Blätterdach",
+    detail: "Einsatztechnik", alt: "Ein gelb-weißer Ausleger reicht über einer Hecke in die grüne Krone.",
   },
-] as const;
+];
+
+function Chevron({ previous = false }: { previous?: boolean }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={previous ? "m14.5 5-7 7 7 7" : "m9.5 5 7 7-7 7"} /></svg>;
+}
 
 export function HeroSlide() {
-  const [activeIndex, setActiveIndex] = useState(0);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return undefined;
-    }
-
-    const intervalId = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % heroSlides.length);
-    }, 5200);
-
-    return () => {
-      window.clearInterval(intervalId);
-    };
-  }, []);
-
-  const activeSlide = heroSlides[activeIndex];
+  const [index, setIndex] = useState(0);
+  const photo = photos[index];
+  const move = (step: number) => setIndex(current => (current + step + photos.length) % photos.length);
 
   return (
-    <aside className="hero-slide" aria-label="Bildbereich der Startseite">
-      <div className="hero-slide__media" aria-hidden="true">
-        {heroSlides.map((slide, index) => (
-          <div
-            key={slide.title}
-            className={`hero-slide__item${index === activeIndex ? " is-active" : ""}`}
-          >
-            <Image
-              alt={slide.alt}
-              className="hero-slide__image"
-              fill
-              priority={index === 0}
-              sizes="(max-width: 1040px) 100vw, 38vw"
-              src={slide.image}
-              style={{ objectPosition: slide.objectPosition }}
-            />
-            <div className="hero-slide__scrim" />
-          </div>
-        ))}
-      </div>
-
-      <div className="hero-slide__top">
-        <span className="hero-slide__badge">Im Einsatz vor Ort</span>
-        <div className="hero-slide__dots" aria-label="Hero-Slides">
-          {heroSlides.map((slide, index) => (
-            <button
-              key={slide.title}
-              aria-label={`Slide ${index + 1}: ${slide.title}`}
-              aria-pressed={index === activeIndex}
-              className={`hero-slide__dot${index === activeIndex ? " is-active" : ""}`}
-              onClick={() => setActiveIndex(index)}
-              type="button"
-            />
-          ))}
+    <figure className={styles.frame} aria-label="Einsatzfotos">
+      <Image key={photo.src} className={styles.photo} src={photo.src} alt={photo.alt} fill priority={index === 0} sizes="(max-width: 700px) 100vw, 51vw" style={{ objectPosition: photo.position }} />
+      <figcaption className={styles.caption}>
+        <div aria-live="polite" aria-atomic="true">
+          <span className={styles.captionLine}>{photo.detail} <span aria-hidden="true">/</span> {String(index + 1).padStart(2, "0")} von 03</span>
+          <span className={styles.captionTitle}>{photo.title}</span>
         </div>
-      </div>
-
-      <div className="hero-slide__content" aria-live="polite">
-        <p className="eyebrow hero-slide__eyebrow">{activeSlide.eyebrow}</p>
-        <h2>{activeSlide.title}</h2>
-        <p>{activeSlide.copy}</p>
-        <div className="hero-slide__facts">
-          {activeSlide.facts.map((fact) => (
-            <span key={fact}>{fact}</span>
-          ))}
+        <div className={styles.controls}>
+          <button type="button" onClick={() => move(-1)} aria-label="Vorheriges Einsatzfoto"><Chevron previous /></button>
+          <button type="button" onClick={() => move(1)} aria-label="Nächstes Einsatzfoto"><Chevron /></button>
         </div>
-        <Link className="button button--small hero-slide__cta" href="/anfrage-vorbereiten">
-          Jetzt Anfrage vorbereiten
-        </Link>
-      </div>
-    </aside>
+      </figcaption>
+    </figure>
   );
 }

@@ -1,50 +1,49 @@
 import { appendFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 
+import { getContactDraftRecipient } from "@/lib/contact-delivery";
+
 export const runtime = "nodejs";
 
-type RequestPayload = Record<string, unknown>;
-
-function normalizeValue(value: unknown, fallback = "") {
-  return typeof value === "string" ? value.trim() : fallback;
-}
-
 export async function POST(request: Request) {
-  let payload: RequestPayload;
-
+  if (getContactDraftRecipient()) {
+    return Response.json(
+      { message: "Bitte öffnen Sie auf der Kontaktseite einen E-Mail-Entwurf an unser Büro." }, { status: 503 },
+    );
+  }
+  let payload: unknown;
   try {
-    payload = (await request.json()) as RequestPayload;
+    payload = await request.json();
+  } catch {
+    return Response.json({ message: "Die Anfrage konnte nicht gelesen werden." }, { status: 400 });
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return Response.json({ message: "Bitte senden Sie das ausgefüllte Formular." }, { status: 400 });
+  }
+
+  const fields: Record<string, string> = Object.fromEntries(
+    Object.entries(payload)
+      .filter(([, value]) => typeof value === "string")
+      .map(([key, value]) => [key, value.trim()]),
+  );
+  if (!fields.name || !fields.email || !fields.service || !fields.location || !fields.message) {
+    return Response.json(
+      { message: "Bitte geben Sie Name, E-Mail, Leistung, Einsatzort und Nachricht an." }, { status: 400 },
+    );
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) {
+    return Response.json({ message: "Bitte prüfen Sie Ihre E-Mail-Adresse." }, { status: 400 });
+  }
+
+  const directory = join(process.cwd(), "storage");
+  const entry = { ...fields, createdAt: new Date().toISOString() };
+  try {
+    await mkdir(directory, { recursive: true });
+    await appendFile(join(directory, "contact-requests.ndjson"), `${JSON.stringify(entry)}\n`, "utf8");
   } catch {
     return Response.json(
-      { message: "Ungueltige Anfrage. Bitte Formular erneut senden." },
-      { status: 400 },
+      { message: "Das Speichern ist gerade nicht möglich. Sie erreichen uns auch telefonisch." }, { status: 503 },
     );
   }
-
-  const normalizedPayload: Record<string, string> = Object.fromEntries(
-    Object.entries(payload).map(([key, value]) => [key, normalizeValue(value)]),
-  );
-
-  const entry: { createdAt: string } & Record<string, string> = {
-    createdAt: new Date().toISOString(),
-    ...normalizedPayload,
-  };
-
-  if (!entry.name || !entry.email || !entry.service || !entry.location || !entry.message) {
-    return Response.json(
-      { message: "Bitte Name, E-Mail, Leistung, Einsatzort und Nachricht ausfuellen." },
-      { status: 400 },
-    );
-  }
-
-  const storageDir = join(process.cwd(), "storage");
-  const storageFile = join(storageDir, "contact-requests.ndjson");
-
-  await mkdir(storageDir, { recursive: true });
-  await appendFile(storageFile, `${JSON.stringify(entry)}\n`, "utf8");
-
-  return Response.json({
-    message:
-      "Anfrage gespeichert. Telefon, E-Mail-Routing oder CRM-Anbindung koennen jetzt im naechsten Schritt angeschlossen werden.",
-  });
+  return Response.json({ message: "Vielen Dank. Ihre Anfrage wurde gespeichert." });
 }

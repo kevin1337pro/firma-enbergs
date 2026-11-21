@@ -1,111 +1,43 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
-import { SectionHeading } from "@/components/section-heading";
-import { SponsorGrid } from "@/components/sponsor-grid";
-import {
-  company,
-  contacts,
-  qualityPillars,
-  reasons,
-  storyItems,
-} from "@/data/site-content";
+import { PageIntro, SectionHeading } from "@/components/section-heading";
+import { locations } from "@/data/site-content";
 
 export const metadata: Metadata = {
-  title: "Ueber uns",
-  description:
-    "Unternehmensseite fuer Baumdienst Enbergs mit Teamrollen, Werten, Technikbezug und Vertrauenssignalen.",
+  title: "Unternehmen",
+  description: "Das Team von Baumdienst Enbergs arbeitet in Bottrop-Kirchhellen und Castrop-Rauxel. Lernen Sie Betrieb und Ansprechpartner kennen.",
 };
 
 export default function AboutPage() {
   return (
     <section className="section">
       <div className="container stack-xl">
-        <div className="hero-panel hero-panel--wide">
-          <p className="eyebrow">Unternehmen</p>
-          <h1 className="page-title">Aus einer sachlichen Bestandsseite wird eine belastbare Vertrauensseite.</h1>
-          <p className="page-copy">
-            Der Fokus liegt auf Sicherheit, Sorgfalt, Verlaesslichkeit, echter Technik und
-            klaren Verantwortlichkeiten im Team.
-          </p>
-        </div>
-
+        <PageIntro eyebrow="Unternehmen" title="Baumdienst aus dem Revier."
+          body="Unsere Arbeit beginnt mit einem Blick auf den ganzen Baum. Ob alter Hausbaum, Straßenallee oder Baufeld – wir bringen Fachleute, passende Technik und die Erfahrung aus unserem Revier zusammen."
+          photo={{ src: "/einblicke/09.webp", alt: "Gelbe Enbergs-Fahrzeuge zwischen Sträuchern und Bäumen am Einsatzort.", position: "50% 49%" }} />
         <div className="split-layout">
-          <article className="card">
-            <SectionHeading
-              eyebrow="Positionierung"
-              title="Wofuer die neue Unternehmensseite stehen soll"
-            />
-            <p>
-              {company.name} wird als Spezialist fuer alle Dienstleistungen rund um den Baum
-              praesentiert - mit Fachlichkeit, moderner technischer Ausstattung und regionaler Naehe.
-            </p>
+          <article className="card stack"><SectionHeading title="Ein Termin am Baum" />
+            <p>Bei der Besichtigung schauen wir auf Krone, Stamm und Wurzeln. Wir prüfen, welche Flächen frei bleiben müssen und wie Menschen und Maschinen den Baum erreichen. Dann besprechen wir mit Ihnen, welche Arbeiten anstehen.</p>
+            <Link href="/anfrage-vorbereiten">Besichtigung anfragen</Link>
           </article>
-
-          <article className="card">
-            <SectionHeading eyebrow="Werte" title="Was Auftraggeber spueren sollen" />
-            <ul className="list">
-              {reasons.map((reason) => (
-                <li key={reason.title}>{reason.title}</li>
-              ))}
-            </ul>
+          <article className="card stack"><SectionHeading title="Ein eingespieltes Team" />
+            <p>Unser Büro koordiniert Termine und Rückfragen. Die Bauleitung plant Zufahrt, Absicherung und Materialabfuhr. Vor Ort arbeiten Fachkräfte am Boden, im Arbeitskorb und am Seil zusammen.</p>
+            <Link href="/karriere">Arbeiten bei Enbergs</Link>
           </article>
         </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Unternehmensbild"
-            title="Die Seite erzaehlt jetzt klarer, wie das Unternehmen arbeitet und warum Auftraggeber ihm vertrauen koennen."
-          />
-          <div className="timeline-grid timeline-grid--three">
-            {storyItems.map((item, index) => (
-              <article key={item.title} className="timeline-card">
-                <span className="timeline-card__index">0{index + 1}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Team"
-            title="Ansprechpartner werden als echte Verantwortungsrollen sichtbar gemacht."
-          />
+        <section className="stack-lg">
+          <SectionHeading title="Ihre Ansprechpartner" />
           <div className="card-grid card-grid--compact">
-            {contacts.map((contact) => (
-              <article key={contact.name} className="card">
-                <p className="eyebrow">{contact.role}</p>
-                <h2>{contact.name}</h2>
-                <p>{contact.focus}</p>
+            {locations.map((office, index) => (
+              <article key={office.title} className="card">
+                <p className="eyebrow">{office.title}</p><h3>{index === 0 ? "Reinhard Enbergs" : "Marc Nottbeck"}</h3>
+                <p>Geschäftsführung · {office.company}</p>
+                <a href={`tel:${office.tel}`}>{office.phone}</a>
               </article>
             ))}
           </div>
-        </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Qualitaet"
-            title="Die neue Seite staerkt Vertrauen nicht nur ueber Logos, sondern ueber ein klares Leistungsversprechen."
-          />
-          <div className="card-grid card-grid--compact">
-            {qualityPillars.map((pillar) => (
-              <article key={pillar.title} className="card">
-                <p className="eyebrow">Anspruch</p>
-                <h2>{pillar.title}</h2>
-                <p>{pillar.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Sponsornetz"
-            title="Zertifikate und Partner sind als sichtbarer Vertrauensblock eingebunden."
-          />
-          <SponsorGrid />
-        </div>
+        </section>
       </div>
     </section>
   );

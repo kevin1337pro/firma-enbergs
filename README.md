@@ -1,41 +1,37 @@
-# Firma Enbergs
+# Baumdienst Enbergs
 
-Initiales Website-Projekt fuer den geplanten Relaunch der Baumdienst Enbergs GmbH.
+Website für Baumdienst Enbergs im Ruhrgebiet. Das Projekt nutzt Next.js mit App Router, TypeScript, lokal eingebundenen Schriften und Einsatzbildern des Unternehmens.
 
-## Stack
+## Lokal starten
 
-- Next.js App Router
-- TypeScript
-- CSS ohne externes UI-Framework
+Mit Node.js 20 und npm im Projektverzeichnis ausführen.
 
-## Enthalten
-
-- Startseite mit Hero, Leistungsmodulen, Technik, Referenzstruktur, Regionen und Kontaktabschluss
-- Einzelseiten fuer Leistungen
-- Seiten fuer Projekte, Maschinenpark, Ueber uns, Karriere, Kontakt und Einsatzgebiete
-- `sitemap.xml` und `robots.txt`
-- funktionierendes Anfrageformular mit serverseitiger Ablage in `storage/contact-requests.ndjson`
-
-## Start
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-## Hinweis zur lokalen Laufzeit
+Die Website läuft standardmäßig unter http://localhost:3000. Der Standardwert für die Sitemap-Basis lässt sich mit `NEXT_PUBLIC_SITE_URL` in `.env.local` überschreiben.
 
-Die Scripts `dev`, `build` und `start` synchronisieren automatisch die von Next erzeugten
-Server-Chunks aus `.next/server/chunks` nach `.next/server`, weil die lokale Runtime sonst
-vereinzelt fehlende Chunk-Dateien referenziert.
+## Prüfen und bauen
 
-## Roadmap
+```sh
+npm run lint
+npm run build
+npm start
+```
 
-- Weitere Projekt- und Ausbauideen stehen in `WEBSITE_ROADMAP.md`.
+Entwicklung und Produktionsbuild verwenden getrennte Ausgabeverzeichnisse (`.next-dev` und `.next`). Die npm-Skripte synchronisieren die vom Projekt benötigten Server-Chunks.
 
-## Offene Punkte vor Go-live
+## Inhalte
 
-- Telefonnummern und E-Mail-Adressen aus der Bestandssite uebernehmen
-- Impressum und Datenschutzerklaerung finalisieren
-- echte Projektfreigaben, Einsatzfotos und Kundenreferenzen einpflegen
-- optional Mailversand oder CRM-Anbindung fuer Formularabsendungen hinterlegen
+- `src/app` enthält die Seiten und den Kontakt-Endpunkt.
+- `src/components` enthält die Navigation, die Bildstrecke und das gemeinsame Anfrageformular.
+- `src/data` enthält Leistungen, Einsatzgebiete, Standortkontakte und Naturkunde.
+- `public/assets` enthält das Bild- und Videomaterial. Briefing, Fachquellen und die ursprüngliche Roadmap liegen unter `docs/grundlagen`.
+
+## Kontaktanfragen
+
+Auf Vercel (`VERCEL=1`) erstellen beide Formulare im Browser einen vollständigen E-Mail-Entwurf an das Büro. Besucher prüfen und versenden die Nachricht im eigenen E-Mail-Programm. Für Webmail können sie Empfänger, Betreff und Nachricht kopieren.
+
+Im lokalen Betrieb und auf eigenen Servern schreiben beide Formulare die Anfragen über `/api/contact` in `storage/contact-requests.ndjson`. Der Server benötigt Schreibzugriff auf dieses Verzeichnis und für den dauerhaften Betrieb ein persistentes Volume. Das Büro muss den Eingang dort abrufen. Das Verzeichnis ist von Git ausgeschlossen.

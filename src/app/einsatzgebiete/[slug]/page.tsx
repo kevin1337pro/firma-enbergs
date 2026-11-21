@@ -2,97 +2,75 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { SectionHeading } from "@/components/section-heading";
-import { regions, services } from "@/data/site-content";
+import { PageIntro, SectionHeading } from "@/components/section-heading";
+import { regions, regionRequestHref } from "@/data/regions";
+import { locations, services } from "@/data/site-content";
+import styles from "../regions.module.css";
 
-type RegionPageProps = {
-  params: Promise<{ slug: string }>;
-};
+type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return regions.map((region) => ({
-    slug: region.slug,
-  }));
+  return regions.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: RegionPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const region = regions.find((entry) => entry.slug === slug);
-
-  if (!region) {
-    return {};
-  }
-
-  return {
-    title: region.name,
+  const region = regions.find((item) => item.slug === slug);
+  return region ? {
+    title: "Baumdienst " + region.name,
     description: region.intro,
-  };
+    alternates: { canonical: "/einsatzgebiete/" + region.slug },
+  } : {};
 }
 
-export default async function RegionDetailPage({ params }: RegionPageProps) {
+export default async function RegionDetailPage({ params }: Props) {
   const { slug } = await params;
-  const region = regions.find((entry) => entry.slug === slug);
-
-  if (!region) {
-    notFound();
-  }
-
-  const matchingServices = services.filter((service) =>
-    region.serviceSlugs.includes(service.slug),
-  );
+  const region = regions.find((item) => item.slug === slug);
+  if (!region) notFound();
+  const localServices = services.filter((service) => region.serviceSlugs.includes(service.slug));
 
   return (
     <section className="section">
       <div className="container stack-xl">
-        <div className="hero-panel hero-panel--wide">
-          <p className="eyebrow">Einsatzgebiet</p>
-          <h1 className="page-title">{region.name}</h1>
-          <p className="page-copy">{region.intro}</p>
+        <nav aria-label="Brotkrumennavigation" className="breadcrumbs">
+          <Link href="/einsatzgebiete">Einsatzgebiete</Link><span aria-hidden="true">/</span><span>{region.name}</span>
+        </nav>
+        <PageIntro eyebrow="Einsatzgebiet" title={region.name} body={region.intro} />
+        <div className={styles.detail}>
+          <section className="stack">
+            <SectionHeading title={region.guidanceTitle} />
+            {region.guidance.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            <a className={styles.resource} href={region.resource.href}>{region.resource.label} <span aria-hidden="true">↗</span></a>
+          </section>
+          <aside className={styles.contact}>
+            <h2>{region.officeIndexes.length === 1 ? "Ihr Kontakt vor Ort" : "Ihre Kontakte im Revier"}</h2>
+            {region.officeIndexes.map((index) => {
+              const office = locations[index];
+              return (
+                <div key={office.title}>
+                  <strong>{office.company}</strong>
+                  <address>{office.address}<br />{office.city}</address>
+                  <a href={"tel:" + office.tel}>{office.phone}</a>
+                  <a href={"mailto:" + office.email}>{office.email}</a>
+                </div>
+              );
+            })}
+            <Link className={styles.booking} href={region.town ? regionRequestHref(region.town) : "/einsatzgebiete#orte"}>
+              {region.town ? "Besichtigung anfragen" : "Einsatzort wählen"} <span aria-hidden="true">→</span>
+            </Link>
+          </aside>
         </div>
-
-        <div className="split-layout">
-          <article className="card">
-            <SectionHeading
-              eyebrow="Regionaler Fokus"
-              title="So ist die Landingpage inhaltlich positioniert"
-            />
-            <ul className="list">
-              {region.focus.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </article>
-
-          <article className="card">
-            <SectionHeading
-              eyebrow="SEO-Hinweis"
-              title="Diese Seite dient als ausbaubare lokale Basis"
-            />
-            <p>
-              Im naechsten Schritt koennen hier echte Projekte, ortsspezifische Referenzen,
-              haeufige Rueckfragen und Bildmaterial aus der Region eingepflegt werden.
-            </p>
-          </article>
-        </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Passende Leistungen"
-            title="Diese Leistungen sind fuer die Region bereits verknuepft."
-          />
+        <section className="stack-lg">
+          <SectionHeading title="Passende Leistungen" />
           <div className="card-grid card-grid--compact">
-            {matchingServices.map((service) => (
-              <article key={service.slug} className="card">
-                <p className="eyebrow">{service.shortTitle}</p>
-                <h3>{service.title}</h3>
+            {localServices.map((service) => (
+              <article className="card" key={service.slug}>
+                <h3><Link href={"/leistungen/" + service.slug}>{service.shortTitle}</Link></h3>
                 <p>{service.summary}</p>
-                <Link href={`/leistungen/${service.slug}`}>Leistung ansehen</Link>
               </article>
             ))}
           </div>
-        </div>
+        </section>
       </div>
     </section>
   );

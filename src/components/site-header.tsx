@@ -1,232 +1,199 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { ServiceOption } from "@/data/site-content";
 
-import { mainNavigation } from "@/data/site-content";
+import { FieldIcon } from "./field-icon";
+import styles from "./site-header.module.css";
 
-type TickerItem = {
-  label: string;
-  href?: string;
-  value?: string;
-};
-
-const tickerItems: TickerItem[] = [
+const menuLinks = [
   {
-    label: "Baumpflege, Spezialfaellung und Maschinenpower im Ruhrgebiet",
+    href: "/leistungen", label: "Leistungen", image: "/einblicke/02.webp",
+    caption: "Baumpflege aus dem Arbeitskorb.", position: "51% 45%",
   },
   {
-    label: "Notfall Kirchhellen",
-    href: "tel:+4920459639700",
-    value: "+49 (0) 20 45 96 3 97 00",
+    href: "/maschinenpark", label: "Maschinenpark", image: "/einblicke/08.webp",
+    caption: "Mit dem Teleskopausleger bis in die Krone.", position: "63% 50%",
   },
   {
-    label: "Notfall Castrop",
-    href: "tel:+4923059298666",
-    value: "+49 (0) 23 05 92 9 86 66",
+    href: "/ueber-uns", label: "Unternehmen", image: "/assets/back-foto-1.webp",
+    caption: "Unser Team bei der Arbeit im Baumbestand.", position: "52% 36%",
+  },
+  {
+    href: "/galerie", label: "Galerie", image: "/einblicke/13.webp",
+    caption: "Ein Schnitt aus nächster Nähe.", position: "50% 45%",
+  },
+  {
+    href: "/kontakt", label: "Kontakt", image: "/einblicke/09.webp",
+    caption: "Für Sie unterwegs im Ruhrgebiet.", position: "51% 52%",
   },
 ];
+const [serviceLink, ...otherMenuLinks] = menuLinks;
+const primaryLinks = [serviceLink, menuLinks[1], menuLinks[3], { href: "/neuigkeiten", label: "Neuigkeiten" }];
 
-function matchesPath(pathname: string, href: string) {
-  if (href === "/") {
-    return pathname === "/";
-  }
+const secondaryLinks = [
+  { href: "/neuigkeiten", label: "Neuigkeiten" },
+  { href: "/projekte", label: "Einsätze" },
+  { href: "/", label: "Startseite" },
+  { href: "/einsatzgebiete", label: "Einsatzgebiete" },
+  { href: "/naturkunde", label: "Naturkunde" },
+  { href: "/karriere", label: "Karriere" },
+];
 
-  return pathname === href || pathname.startsWith(`${href}/`);
+function activePage(pathname: string, href: string) {
+  if (pathname === href) return "page";
+  if (href !== "/" && pathname.startsWith(href + "/")) return "location";
+  return undefined;
 }
 
-export function SiteHeader() {
+function Brand({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link href="/" className={styles.brand} aria-label="Baumdienst Enbergs – Startseite" onClick={onClick}>
+      <span className={styles.tree} aria-hidden="true">
+        <Image src="/assets/enbergs-baum.png" width={80} height={83} alt="" />
+      </span>
+      <span className={styles.wordmark}>
+        <span aria-hidden="true">Baumdienst</span>
+        <Image src="/assets/logo_enbergs_gmbh_nur_text.png" width={500} height={109} alt="" />
+      </span>
+    </Link>
+  );
+}
+
+export function SiteHeader({ services }: { services: ServiceOption[] }) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [expandedItem, setExpandedItem] = useState<string | null>(null);
-  const menuRef = useRef<HTMLDivElement | null>(null);
-  const toggleRef = useRef<HTMLButtonElement | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const serviceDetails = useRef<HTMLDetailsElement>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [preview, setPreview] = useState(serviceLink);
+
+  function closeMenu() {
+    dialog.current?.close();
+  }
 
   useEffect(() => {
-    setMenuOpen(false);
-    setExpandedItem(null);
+    closeMenu();
   }, [pathname]);
 
   useEffect(() => {
-    function closeNavigation() {
-      setMenuOpen(false);
-      setExpandedItem(null);
-    }
-
-    function handleKeydown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        closeNavigation();
-      }
-    }
-
-    function handlePointerDown(event: PointerEvent) {
-      const target = event.target as Node | null;
-
-      if (!target) {
-        return;
-      }
-
-      if (toggleRef.current?.contains(target) || menuRef.current?.contains(target)) {
-        return;
-      }
-
-      closeNavigation();
-    }
-
-    window.addEventListener("keydown", handleKeydown);
-    document.addEventListener("pointerdown", handlePointerDown);
-
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("popstate", closeMenu);
     return () => {
-      window.removeEventListener("keydown", handleKeydown);
-      document.removeEventListener("pointerdown", handlePointerDown);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("popstate", closeMenu);
     };
-  }, []);
+  }, [isOpen]);
 
-  function closeNavigation() {
-    setMenuOpen(false);
-    setExpandedItem(null);
-  }
-
-  function toggleItem(label: string) {
-    setExpandedItem((current) => (current === label ? null : label));
+  function openMenu() {
+    setPreview(menuLinks.find(({ href }) => activePage(pathname, href)) ?? serviceLink);
+    if (serviceDetails.current) {
+      serviceDetails.current.open = pathname.startsWith("/leistungen/");
+    }
+    const menu = dialog.current;
+    if (!menu) return;
+    menu.showModal();
+    menu.scrollTop = 0;
+    closeButton.current?.focus();
+    setIsOpen(true);
   }
 
   return (
-    <header className={`site-header${menuOpen ? " is-menu-open" : ""}`}>
-      <div className="container site-header__inner">
-        <Link className="brand" href="/" onClick={closeNavigation}>
-          <Image
-            alt="Baumdienst Enbergs"
-            className="brand__image"
-            height={367}
-            priority
-            src="/assets/logo_baumdienst_enbergs.png"
-            width={300}
-          />
-        </Link>
-
+    <header className={styles.header}>
+      <div className={styles.bar}>
+        <Brand />
+        <nav className={styles.primary} aria-label="Hauptnavigation">
+          {primaryLinks.map(({ href, label }) => (
+            <Link key={href} href={href} aria-current={activePage(pathname, href)}>{label}</Link>
+          ))}
+        </nav>
         <button
-          aria-controls="site-navigation"
-          aria-expanded={menuOpen}
-          className="nav-toggle"
-          ref={toggleRef}
-          onClick={() => setMenuOpen((current) => !current)}
+          className={styles.menuButton}
           type="button"
+          aria-haspopup="dialog"
+          aria-controls="enbergs-menu"
+          aria-expanded={isOpen}
+          onClick={openMenu}
         >
-          <span className="nav-toggle__icon" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span className="nav-toggle__label">{menuOpen ? "Schliessen" : "Menue"}</span>
+          <span>Menü</span>
+          <span className={styles.lines} aria-hidden="true"><i /><i /></span>
         </button>
+      </div>
 
-        <div className={`site-header__main${menuOpen ? " is-open" : ""}`} ref={menuRef}>
-          <nav className="site-nav" aria-label="Hauptnavigation" id="site-navigation">
-            {mainNavigation.map((item) => {
-              const isExpanded = expandedItem === item.label;
-              const isActive =
-                matchesPath(pathname, item.href) ||
-                item.children?.some((child) => matchesPath(pathname, child.href));
-
-              if (!item.children) {
-                return (
-                  <Link
-                    key={item.href}
-                    className={`site-nav__link site-nav__link--solo${isActive ? " is-active" : ""}`}
-                    href={item.href}
-                    onClick={closeNavigation}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              }
-
-              return (
-                <div
-                  key={item.href}
-                  className={`site-nav__item${isExpanded ? " is-expanded" : ""}`}
-                >
-                  <div className="site-nav__item-head">
-                    <Link
-                      className={`site-nav__link${isActive ? " is-active" : ""}`}
-                      href={item.href}
-                      onClick={closeNavigation}
-                    >
-                      {item.label}
-                    </Link>
-                    <button
-                      aria-expanded={isExpanded}
-                      className="site-nav__toggle"
-                      onClick={() => toggleItem(item.label)}
-                      type="button"
-                    >
-                      <span className="site-nav__toggle-mark" aria-hidden="true">
-                        ▾
-                      </span>
-                      <span className="sr-only">{item.label} aufklappen</span>
-                    </button>
-                  </div>
-
-                  <div className="site-subnav">
-                    {item.children.map((child) => (
-                      <Link
-                        key={child.href}
-                        className={`site-subnav__link${matchesPath(pathname, child.href) ? " is-active" : ""}`}
-                        href={child.href}
-                        onClick={closeNavigation}
-                      >
-                        <span className="site-subnav__title">{child.label}</span>
-                        {child.description ? (
-                          <span className="site-subnav__description">{child.description}</span>
-                        ) : null}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </nav>
-
-          <div className="site-ticker" aria-label="Unternehmenshinweis">
-            <div className="site-ticker__track">
-              {[...tickerItems, ...tickerItems].map((item, index) => (
-                <span aria-hidden={index >= tickerItems.length} key={`${item.label}-${index}`}>
-                  {item.href ? (
-                    <>
-                      <strong>{item.label}:</strong>{" "}
-                      <a className="site-ticker__link" href={item.href}>
-                        {item.value}
-                      </a>
-                    </>
-                  ) : (
-                    item.label
-                  )}
-                </span>
+      <dialog
+        className={styles.dialog}
+        ref={dialog}
+        id="enbergs-menu"
+        aria-label="Menü"
+        onClose={() => setIsOpen(false)}
+      >
+        <div className={styles.dialogBar}>
+          <Brand onClick={closeMenu} />
+          <button className={styles.menuButton} type="button" ref={closeButton} onClick={closeMenu}>
+            <span>Schließen</span>
+            <span className={styles.cross} aria-hidden="true"><i /><i /></span>
+          </button>
+        </div>
+        <div className={styles.menuBody}>
+          <nav className={styles.menuNavigation} aria-label="Alle Seiten">
+            <div className={styles.menuMain}>
+              <div className={styles.serviceGroup} onMouseEnter={() => setPreview(serviceLink)} onFocus={() => setPreview(serviceLink)}>
+                <Link className={styles.menuLink} href={serviceLink.href} aria-current={activePage(pathname, serviceLink.href)} onClick={closeMenu}>
+                  {serviceLink.label}
+                </Link>
+                <details ref={serviceDetails} className={styles.serviceDetails}>
+                  <summary>
+                    <span>Einzelleistungen</span>
+                    <span className={styles.expander} aria-hidden="true" />
+                  </summary>
+                  <ul>
+                    {services.map(({ slug, label }) => {
+                      const href = "/leistungen/" + slug;
+                      return (
+                        <li key={slug}>
+                          <Link href={href} aria-current={activePage(pathname, href)} onClick={closeMenu}><FieldIcon name={slug} size={22} />{label}</Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </div>
+              {otherMenuLinks.map((item) => (
+                <Link key={item.href} href={item.href} className={styles.menuLink} aria-current={activePage(pathname, item.href)}
+                  onMouseEnter={() => setPreview(item)} onFocus={() => setPreview(item)} onClick={closeMenu}>
+                  {item.label}
+                </Link>
               ))}
             </div>
-          </div>
-
-          <Link
-            className="button button--small site-header__cta site-header__cta--panel"
-            href="/anfrage-vorbereiten"
-            onClick={closeNavigation}
-          >
-            Anfrage vorbereiten
-          </Link>
+            <div className={styles.secondary}>
+              {secondaryLinks.map(({ href, label }) => (
+                <Link key={href} href={href} aria-current={activePage(pathname, href)} onClick={closeMenu}>{label}</Link>
+              ))}
+            </div>
+          </nav>
+          <aside className={styles.menuSide}>
+            <figure className={styles.menuPhoto}>
+              <div className={styles.imageStage}>
+                {isOpen && menuLinks.map((item) => (
+                  <Image key={item.href} src={item.image} alt="" fill
+                    data-active={item.href === preview.href}
+                    style={{ objectPosition: item.position }}
+                    sizes="(max-width: 760px) 145px, 36vw" />
+                ))}
+              </div>
+              <figcaption>{preview.caption}</figcaption>
+            </figure>
+            <Link href="/anfrage-vorbereiten" className={styles.request} onClick={closeMenu} aria-current={activePage(pathname, "/anfrage-vorbereiten")}>
+              Anfrage vorbereiten
+            </Link>
+          </aside>
         </div>
-
-        <Link
-          className="button button--small site-header__cta"
-          href="/anfrage-vorbereiten"
-          onClick={closeNavigation}
-        >
-          Anfrage
-        </Link>
-      </div>
+      </dialog>
     </header>
   );
 }

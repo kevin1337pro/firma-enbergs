@@ -1,98 +1,38 @@
 import type { Metadata } from "next";
 
 import { ContactForm } from "@/components/contact-form";
-import { SectionHeading } from "@/components/section-heading";
-import {
-  company,
-  contactBenefits,
-  contactChecklist,
-  contacts,
-  locations,
-} from "@/data/site-content";
+import { PageIntro, SectionHeading } from "@/components/section-heading";
+import { googleProfiles } from "@/data/reviews";
+import { locations, serviceOptions } from "@/data/site-content";
+import { getContactDraftRecipient } from "@/lib/contact-delivery";
 
-export const metadata: Metadata = {
-  title: "Kontakt",
-  description:
-    "Kontaktseite mit Standorten, Ansprechpartnern und funktionierendem Anfrageformular fuer den Projektstart.",
-};
+export const metadata: Metadata = { title: "Kontakt", description: "Telefon, E-Mail und Anschriften für den direkten Kontakt zu Baumdienst Enbergs in Bottrop-Kirchhellen und Castrop-Rauxel." };
 
 export default function ContactPage() {
   return (
-    <section className="section" id="anfrage">
+    <section className="section">
       <div className="container stack-xl">
-        <div className="hero-panel hero-panel--wide">
-          <p className="eyebrow">Kontakt</p>
-          <h1 className="page-title">Direkte Anfrage, klare Standorte und ein schneller Weg zur passenden Leistung.</h1>
-          <p className="page-copy">
-            Die Kontaktseite ist nicht nur ein Formular, sondern ein echter Abschluss fuer
-            mobile Nutzer, Rueckrufe und regionale Einsaetze.
-          </p>
-        </div>
-
+        <PageIntro eyebrow="Kontakt" title="Sprechen wir über Ihren Baum."
+          body="Sie möchten eine Besichtigung vereinbaren oder benötigen eine Einschätzung? Rufen Sie den Standort in Ihrer Nähe an oder schreiben Sie uns." />
         <div className="split-layout">
-          <article className="card">
-            <SectionHeading
-              eyebrow="Fuer eine gute Anfrage"
-              title="Welche Angaben die erste Einschaetzung beschleunigen"
-            />
-            <ul className="list">
-              {contactChecklist.map((item) => (
-                <li key={item.title}>
-                  <strong>{item.title}:</strong> {item.text}
-                </li>
-              ))}
-            </ul>
-          </article>
-
-          <article className="card">
-            <SectionHeading
-              eyebrow="Warum diese Kontaktseite funktioniert"
-              title="Der Nutzerweg ist bewusst kurz gehalten"
-            />
-            <ul className="list">
-              {contactBenefits.map((item) => (
-                <li key={item.title}>
-                  <strong>{item.title}:</strong> {item.text}
-                </li>
-              ))}
-            </ul>
-          </article>
+          {locations.map((office) => (
+            <article key={office.title} className="card stack">
+              <p className="eyebrow">{office.company}</p><h2>{office.title}</h2>
+              <p>{office.address}<br />{office.city}</p>
+              <div className="footer-links">
+                <a href={`tel:${office.tel}`}>{office.phone}</a>
+                <a href={`mailto:${office.email}`}>{office.email}</a>
+                {googleProfiles.filter(profile => profile.location === office.title).map(profile =>
+                  <a key={profile.location} href={profile.url}>Google-Rezensionen für {profile.location} lesen</a>
+                )}
+              </div>
+            </article>
+          ))}
         </div>
-
-        <div className="contact-section">
-          <div className="stack-xl">
-            <div className="card-grid card-grid--compact">
-              {locations.map((location) => (
-                <article key={location.title} className="card">
-                  <p className="eyebrow">{location.title}</p>
-                  <h2>
-                    {location.address}
-                    <br />
-                    {location.city}
-                  </h2>
-                  <p>{location.note}</p>
-                </article>
-              ))}
-            </div>
-
-            <div className="card-grid card-grid--compact">
-              {contacts.map((contact) => (
-                <article key={contact.name} className="card">
-                  <p className="eyebrow">{contact.role}</p>
-                  <h3>{contact.name}</h3>
-                  <p>{contact.focus}</p>
-                </article>
-              ))}
-            </div>
-
-            <div className="notice-card">
-              <strong>Status fuer den Projektstart</strong>
-              <p>{company.contactNotice}</p>
-            </div>
-          </div>
-
-          <ContactForm sourcePage="kontaktseite" />
-        </div>
+        <section className="contact-section" id="anfrage">
+          <SectionHeading title="Ihre Nachricht" body="Beschreiben Sie uns Ihren Einsatzort und Ihr Anliegen. Bei zeitkritischen Arbeiten erreichen Sie uns am besten telefonisch." />
+          <ContactForm sourcePage="kontaktseite" options={serviceOptions} draftRecipient={getContactDraftRecipient()} />
+        </section>
       </div>
     </section>
   );

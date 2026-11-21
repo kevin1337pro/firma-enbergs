@@ -2,149 +2,57 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { SectionHeading } from "@/components/section-heading";
-import { regions, services } from "@/data/site-content";
+import { FieldIcon } from "@/components/field-icon";
+import { PageIntro, SectionHeading } from "@/components/section-heading";
+import { services } from "@/data/site-content";
 
-type ServicePageProps = {
-  params: Promise<{ slug: string }>;
+const photos: Record<string, { src: string; alt: string; position?: string }> = {
+  baumpflege: { src: "/einblicke/02.webp", alt: "Eine Fachkraft erreicht vom Arbeitskorb aus einen Ast im belaubten Bestand.", position: "50% 46%" },
+  "gutachten-beratung": { src: "/einblicke/06.webp", alt: "Detailaufnahme einer stark gefurchten Borke" },
+  baumfaellung: { src: "/assets/arbeitsbuehne-am-industriebau.webp", alt: "Enbergs-Fahrzeug mit ausgefahrenem Arm neben einem Industriegebäude" },
+  faellkran: { src: "/assets/greifsaege-am-stamm.webp", alt: "Greifsäge am Stamm während des Schnitts" },
 };
 
+type Props = { params: Promise<{ slug: string }> };
+
 export function generateStaticParams() {
-  return services.map((service) => ({
-    slug: service.slug,
-  }));
+  return services.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: ServicePageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const service = services.find((entry) => entry.slug === slug);
-
-  if (!service) {
-    return {};
-  }
-
-  return {
-    title: service.shortTitle,
-    description: service.summary,
-  };
+  const service = services.find((item) => item.slug === slug);
+  return service ? { title: service.shortTitle, description: service.summary } : {};
 }
 
-export default async function ServiceDetailPage({ params }: ServicePageProps) {
+export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
-  const service = services.find((entry) => entry.slug === slug);
-
-  if (!service) {
-    notFound();
-  }
-
-  const relatedRegions = regions.filter((region) =>
-    service.relatedRegions.includes(region.slug),
-  );
+  const service = services.find((item) => item.slug === slug);
+  if (!service) notFound();
 
   return (
     <section className="section">
       <div className="container stack-xl">
-        <div className="hero-panel hero-panel--wide">
-          <p className="eyebrow">{service.shortTitle}</p>
-          <h1 className="page-title">{service.title}</h1>
-          <p className="page-copy">{service.intro}</p>
-          <div className="chip-row">
-            {service.highlights.map((highlight) => (
-              <span key={highlight} className="chip">
-                {highlight}
-              </span>
-            ))}
-          </div>
-        </div>
-
+        <nav aria-label="Brotkrumennavigation" className="breadcrumbs">
+          <Link href="/leistungen">Leistungen</Link><span aria-hidden="true">/</span><span>{service.shortTitle}</span>
+        </nav>
+        <PageIntro eyebrow={service.shortTitle} title={service.title} body={service.intro} photo={photos[slug]} />
         <div className="split-layout">
-          <article className="card">
-            <SectionHeading
-              eyebrow="Typische Ausgangslage"
-              title="Womit Kunden zu dieser Leistung anfragen"
-            />
-            <ul className="list">
-              {service.customerProblem.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+          <article className="card stack">
+            <FieldIcon name={service.slug} size={42} className="service-symbol" />
+            <SectionHeading title="Unsere Arbeiten vor Ort" />
+            <ul className="list">{service.scope.map((item) => <li key={item}>{item}</li>)}</ul>
           </article>
-
-          <article className="card">
-            <SectionHeading
-              eyebrow="Loesungsbild"
-              title="Wie Enbergs die Aufgabe strukturiert loest"
-            />
-            <ul className="list">
-              {service.solution.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
+          <article className="card stack">
+            <SectionHeading title={service.question} />
+            <p>{service.answer}</p>
           </article>
         </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Ablauf"
-            title="Der Service ist bereits in vier nachvollziehbare Schritte gegliedert."
-          />
-          <div className="card-grid card-grid--compact">
-            {service.steps.map((step, index) => (
-              <article key={step.title} className="card card--numbered">
-                <span className="card-number">0{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="FAQ"
-            title="Die Seite ist von Beginn an fuer Suchintention und Rueckfragen vorbereitet."
-          />
-          <div className="faq-list">
-            {service.faq.map((faq) => (
-              <article key={faq.question} className="card">
-                <h3>{faq.question}</h3>
-                <p>{faq.answer}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Regionen"
-            title="Passende Landingpages fuer lokale Auffindbarkeit"
-          />
-          <div className="card-grid card-grid--compact">
-            {relatedRegions.map((region) => (
-              <article key={region.slug} className="card">
-                <p className="eyebrow">Einsatzgebiet</p>
-                <h3>{region.name}</h3>
-                <p>{region.intro}</p>
-                <Link href={`/einsatzgebiete/${region.slug}`}>Region ansehen</Link>
-              </article>
-            ))}
-          </div>
-        </div>
-
         <div className="cta-banner">
-          <div>
-            <p className="eyebrow">Naechster Schritt</p>
-            <h2>Diese Leistungsseite ist bereit fuer echte Bilder, Referenzen und Conversion-Daten.</h2>
-            <p>
-              Die Struktur fuer Problem, Loesung, Ablauf, FAQ und regionale Verknuepfung
-              steht bereits.
-            </p>
+          <div><p className="eyebrow">Besichtigung</p><h2>Besprechen wir Ihren Baum.</h2>
+            <p>Nennen Sie uns den Ort und was Ihnen aufgefallen ist. Gemeinsam klären wir den nächsten Schritt.</p>
           </div>
-          <Link className="button" href="/kontakt#anfrage">
-            Anfrage zu dieser Leistung
-          </Link>
+          <Link className="button" href={`/anfrage-vorbereiten?leistung=${service.slug}`}>Besichtigung anfragen</Link>
         </div>
       </div>
     </section>

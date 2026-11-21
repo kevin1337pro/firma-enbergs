@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { newsArticles } from "@/data/news";
 import { knowledgeArticles, knowledgeCategories } from "@/data/nature-knowledge";
 import { regions, services, siteUrl } from "@/data/site-content";
 
@@ -7,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes = [
     "",
     "/naturkunde",
+    "/neuigkeiten",
+    "/galerie",
     "/leistungen",
     "/projekte",
     "/maschinenpark",
@@ -48,5 +51,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...regionRoutes,
     ...knowledgeCategoryRoutes,
     ...knowledgeArticleRoutes,
+    ...newsArticles.map(article => ({ url: `${siteUrl}/neuigkeiten/${article.slug}`, lastModified: article.date })),
   ];
 }

@@ -1,0 +1,9 @@
+.share { margin-block: 1.25rem; color: var(--forest); }
+.share summary { display: inline-flex; align-items: center; gap: .55rem; padding: .55rem .82rem; min-height: 44px; border: 1px solid #a4b1a7; cursor: pointer; list-style: none; font: 500 .94rem/1.25 var(--font-body), sans-serif; }
+.share summary::-webkit-details-marker { display: none; }
+.share summary:hover, .share[open] summary { color: #fff; background: var(--forest); border-color: var(--forest); }
+.options { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1.1rem; padding: .55rem 0; font: 500 .92rem/1.4 var(--font-body), sans-serif; }
+.options a, .options button { display: inline-flex; align-items: center; gap: .35rem; padding: .55rem 0; min-height: 42px; color: inherit; background: none; border: 0; font: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.feedback:empty { display: none; }
+.manual { display: grid; gap: .2rem; width: min(100%,28rem); }
+.manual input { min-width: 0; padding: .5rem; }

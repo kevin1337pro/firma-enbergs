@@ -1,106 +1,42 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { SectionHeading } from "@/components/section-heading";
-import { benefits, careerReasons, careerSteps, jobs } from "@/data/site-content";
+import { PageIntro, SectionHeading } from "@/components/section-heading";
+import { locations } from "@/data/site-content";
 
 export const metadata: Metadata = {
   title: "Karriere",
-  description:
-    "Karriereseite fuer Baumdienst Enbergs mit Rollen, Benefits und schneller Bewerbungsfuehrung.",
+  description: "Arbeiten bei Baumdienst Enbergs in Baumpflege, Seilklettertechnik und Bodenmannschaft. Kontakt für Ihre Bewerbung.",
 };
 
+const jobs = [
+  { title: "Forstwirte und Baumpfleger", text: "Sie beurteilen Bäume, führen Pflege- und Fällarbeiten durch und stimmen die Arbeit mit den Kollegen am Boden ab." },
+  { title: "Baumkletterer", text: "Sie erschließen schwer erreichbare Kronen, führen Schnitte am Seil aus und kennen die Anforderungen der Seilklettertechnik." },
+  { title: "Baumpflegeassistenz", text: "Sie unterstützen das Team am Boden, bereiten Material vor und sorgen für einen geordneten Arbeitsplatz. Auch ein Quereinstieg ist möglich." },
+];
+
 export default function CareersPage() {
+  const office = locations[0];
   return (
     <section className="section">
       <div className="container stack-xl">
-        <div className="hero-panel hero-panel--wide">
-          <p className="eyebrow">Karriere</p>
-          <h1 className="page-title">Die Karriereseite ist auf schnelle Bewerbung statt formale Huerden vorbereitet.</h1>
-          <p className="page-copy">
-            Offene Rollen, Benefits, Quereinstieg und ein einfacher Nutzerweg sind bereits im
-            Projekt enthalten.
-          </p>
-        </div>
-
+        <PageIntro eyebrow="Karriere" title="Draußen ist Ihr Arbeitsplatz."
+          body="Gute Baumarbeiten sind Teamarbeit. Bei Enbergs arbeiten Bodenmannschaft, Kletterer und Maschinenführer Hand in Hand. Wir freuen uns über Menschen, die mit anpacken und ihr Handwerk weiterentwickeln wollen."
+          photo={{ src: "/assets/back-foto-1.webp", alt: "Mitarbeiter mit Enbergs-Jacke im Arbeitskorb zwischen Bäumen", position: "center 45%" }} />
+        <section className="stack-lg">
+          <SectionHeading title="Einstiegsmöglichkeiten" />
+          <div className="card-grid">{jobs.map((job) => (
+            <article className="card" key={job.title}><h3>{job.title}</h3><p>{job.text}</p></article>
+          ))}</div>
+        </section>
         <div className="split-layout">
-          <article className="card">
-            <SectionHeading eyebrow="Benefits" title="Warum Bewerber bleiben sollen" />
-            <ul className="list">
-              {benefits.map((benefit) => (
-                <li key={benefit}>{benefit}</li>
-              ))}
-            </ul>
-          </article>
-
-          <article className="card">
-            <SectionHeading eyebrow="Bewerbungslogik" title="So ist der Weg aufgebaut" />
-            <ul className="list">
-              <li>Rolle waehlen und in wenigen Saetzen Interesse zeigen</li>
-              <li>Rueckruf oder Termin ohne Anschreiben ermoeglichen</li>
-              <li>Technik, Team und Entwicklung im ersten Eindruck sichtbarer machen</li>
-            </ul>
-          </article>
+          <article className="card stack"><SectionHeading title="Was Sie mitbringen" />
+            <p>Für den Einstieg zählen ein Führerschein der Klasse B, Zuverlässigkeit und Freude an der Arbeit im Freien. Für die Arbeit am Seil sprechen wir mit Ihnen über Ihre Erfahrung und Qualifikationen.</p></article>
+          <article className="card stack"><SectionHeading title="Was Sie erwartet" />
+            <p>Regionale Einsätze, moderne Ausrüstung und Kolleginnen und Kollegen, auf die Sie sich verlassen können. Wir legen Wert auf Weiterbildung und leistungsgerechte Bezahlung.</p></article>
         </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Arbeiten bei Enbergs"
-            title="Die Seite zeigt jetzt klarer, warum die Arbeit nicht nach austauschbarem Bauhof klingt."
-          />
-          <div className="card-grid card-grid--compact">
-            {careerReasons.map((reason) => (
-              <article key={reason.title} className="card">
-                <p className="eyebrow">Team und Alltag</p>
-                <h2>{reason.title}</h2>
-                <p>{reason.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        <div className="card-grid">
-          {jobs.map((job) => (
-            <article key={job.title} className="card">
-              <p className="eyebrow">{job.type}</p>
-              <h2>{job.title}</h2>
-              <p>{job.summary}</p>
-              <ul className="list">
-                {job.requirements.map((requirement) => (
-                  <li key={requirement}>{requirement}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-
-        <div className="stack-lg">
-          <SectionHeading
-            eyebrow="Bewerbungsablauf"
-            title="Der Weg fuer Bewerber ist bewusst kurz und ohne formale Huerden gedacht."
-          />
-          <div className="timeline-grid timeline-grid--three">
-            {careerSteps.map((step, index) => (
-              <article key={step.title} className="timeline-card">
-                <span className="timeline-card__index">0{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-
         <div className="cta-banner">
-          <div>
-            <p className="eyebrow">Schnellbewerbung</p>
-            <h2>Der naechste sinnvolle Schritt ist ein separates Bewerbungsformular oder WhatsApp-Flow.</h2>
-            <p>
-              Fuer den Projektstart fuehrt die Seite Bewerber bereits ohne Umwege in den Kontakt.
-            </p>
-          </div>
-          <Link className="button" href="/kontakt#anfrage">
-            Bewerbung anstossen
-          </Link>
+          <div><h2>Lernen wir uns kennen.</h2><p>Schreiben Sie uns, in welchem Bereich Sie arbeiten möchten, oder rufen Sie unter <a href={`tel:${office.tel}`}>{office.phone}</a> an.</p></div>
+          <a className="button" href={`mailto:${office.email}?subject=Bewerbung%20bei%20Enbergs`}>Per E-Mail bewerben</a>
         </div>
       </div>
     </section>
